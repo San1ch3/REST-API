@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<h1>Create user</h1>
+
+<form th:action="@{/users}" th:object="${user}" method="post">
+  <div>
+    <label>First name</label>
+    <input type="text" th:field="*{firstName}">
+  </div>
+
+  <div>
+    <label>Last name</label>
+    <input type="text" th:field="*{lastName}">
+  </div>
+
+  <div>
+    <label>Email</label>
+    <input type="text" th:field="*{email}">
+  </div>
+
+  <button type="submit">Save</button>
+  <a th:href="@{/users}">Back</a>
+</form>
+
+</body>
+</html>
