@@ -3,6 +3,10 @@
 <body>
 <h1>Users</h1>
 
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+
 <p>
     <a th:href="@{/users/new}">Create user</a>
 </p>

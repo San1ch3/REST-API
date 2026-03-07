@@ -14,44 +14,11 @@ public interface UserDao {
 
     User findById(Long id);
 
+    User findByEmail(String email);
+
     void save(User user);
 
     void update(User user);
 
     void delete(Long id);
-
-    @Repository
-    class UserDaoImpl implements UserDao {
-
-        @PersistenceContext
-        private EntityManager entityManager;
-
-        @Override
-        public List<User> findAll() {
-            return entityManager.createQuery("from User", User.class).getResultList();
-        }
-
-        @Override
-        public User findById(Long id) {
-            return entityManager.find(User.class, id);
-        }
-
-        @Override
-        public void save(User user) {
-            entityManager.persist(user);
-        }
-
-        @Override
-        public void update(User user) {
-            entityManager.merge(user);
-        }
-
-        @Override
-        public void delete(Long id) {
-            User user = findById(id);
-            if (user != null) {
-                entityManager.remove(user);
-            }
-        }
-    }
 }
