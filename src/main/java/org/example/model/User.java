@@ -1,9 +1,6 @@
 package org.example.model;
 
-import javax.persistence.*;
-
-import javax.persistence.Entity;
-import javax.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "users")
