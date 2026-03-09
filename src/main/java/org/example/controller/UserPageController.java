@@ -1,6 +1,8 @@
 package org.example.controller;
 
+import org.example.model.User;
 import org.example.service.UserService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,8 +17,10 @@ public class UserPageController {
     }
 
     @GetMapping("/user")
-    public String userPage(Model model) {
-        model.addAttribute("users", userService.findAll());
-        return "users";
+    public String userPage(@AuthenticationPrincipal User user, Model model) {
+
+        model.addAttribute("user", user);
+
+        return "user";
     }
 }

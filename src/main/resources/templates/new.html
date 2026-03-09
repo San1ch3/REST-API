@@ -3,7 +3,7 @@
 <body>
 <h1>Create user</h1>
 
-<form th:action="@{/users}" th:object="${user}" method="post">
+<form th:action="@{/admin}" th:object="${user}" method="post">
   <div>
     <label>First name</label>
     <input type="text" th:field="*{firstName}">
@@ -20,7 +20,7 @@
   </div>
 
   <button type="submit">Save</button>
-  <a th:href="@{/users}">Back</a>
+  <a th:href="@{/admin}">Back</a>
 </form>
 
 </body>

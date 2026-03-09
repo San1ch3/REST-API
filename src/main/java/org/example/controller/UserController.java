@@ -7,7 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
-@RequestMapping("/users")
+@RequestMapping("/admin")
 public class UserController {
 
     private final UserService userService;
@@ -16,46 +16,40 @@ public class UserController {
         this.userService = userService;
     }
 
-    // READ: list
     @GetMapping
     public String allUsers(Model model) {
         model.addAttribute("users", userService.findAll());
         return "users";
     }
 
-    // CREATE: form
     @GetMapping("/new")
     public String newUserForm(Model model) {
         model.addAttribute("user", new User());
         return "new";
     }
 
-    // CREATE: submit
     @PostMapping
     public String create(@ModelAttribute("user") User user) {
         userService.save(user);
-        return "redirect:/users";
+        return "redirect:/admin";
     }
 
-    // UPDATE: form
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
         return "edit";
     }
 
-    // UPDATE: submit
     @PostMapping("/{id}")
     public String update(@PathVariable Long id, @ModelAttribute("user") User user) {
-        user.setId(id); // важно, чтобы merge обновил существующего
+        user.setId(id);
         userService.update(user);
-        return "redirect:/users";
+        return "redirect:/admin";
     }
 
-    // DELETE
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
         userService.delete(id);
-        return "redirect:/users";
+        return "redirect:/admin";
     }
 }

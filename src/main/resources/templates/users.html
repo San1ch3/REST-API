@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<h1>Users</h1>
+<h1>Admin panel</h1>
 
 <form th:action="@{/logout}" method="post">
     <button type="submit">Logout</button>
 </form>
 
 <p>
-    <a th:href="@{/users/new}">Create user</a>
+    <a th:href="@{/admin/new}">Create user</a>
 </p>
 
 <table border="1">
@@ -26,9 +26,9 @@
         <td th:text="${u.lastName}">Last</td>
         <td th:text="${u.email}">mail</td>
         <td>
-            <a th:href="@{/users/{id}/edit(id=${u.id})}">Edit</a>
+            <a th:href="@{/admin/{id}/edit(id=${u.id})}">Edit</a>
 
-            <form th:action="@{/users/{id}/delete(id=${u.id})}" method="post" style="display:inline">
+            <form th:action="@{/admin/{id}/delete(id=${u.id})}" method="post" style="display:inline">
                 <button type="submit">Delete</button>
             </form>
         </td>
