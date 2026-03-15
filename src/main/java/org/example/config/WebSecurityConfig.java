@@ -39,6 +39,7 @@ public class WebSecurityConfig {
                 )
 
                 .formLogin(login -> login
+                        .loginPage("/login")
                         .loginProcessingUrl("/login")
                         .successHandler(loginSuccessHandler)
                         .permitAll()

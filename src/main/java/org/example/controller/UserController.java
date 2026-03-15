@@ -5,6 +5,8 @@ import org.example.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.example.model.Role;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @Controller
 @RequestMapping("/admin")
@@ -17,15 +19,13 @@ public class UserController {
     }
 
     @GetMapping
-    public String allUsers(Model model) {
+    public String allUsers(Model model, @AuthenticationPrincipal User currentUser) {
         model.addAttribute("users", userService.findAll());
-        return "users";
-    }
-
-    @GetMapping("/new")
-    public String newUserForm(Model model) {
         model.addAttribute("user", new User());
-        return "new";
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("adminRole", new Role("ROLE_ADMIN"));
+        model.addAttribute("userRole", new Role("ROLE_USER"));
+        return "users";
     }
 
     @PostMapping
@@ -37,7 +37,15 @@ public class UserController {
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
+        model.addAttribute("adminRole", new Role("ROLE_ADMIN"));
+        model.addAttribute("userRole", new Role("ROLE_USER"));
         return "edit";
+    }
+
+    @GetMapping("/{id}/delete")
+    public String deleteForm(@PathVariable Long id, Model model) {
+        model.addAttribute("user", userService.findById(id));
+        return "delete";
     }
 
     @PostMapping("/{id}")
