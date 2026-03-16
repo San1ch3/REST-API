@@ -31,10 +31,10 @@ public class DataInit implements ApplicationListener<ContextRefreshedEvent> {
         Role adminRole = new Role("ROLE_ADMIN");
         Role userRole = new Role("ROLE_USER");
 
-        User admin = new User("Alex", "Yun", 28, "alex@test.com", passwordEncoder.encode("100"));
+        User admin = new User("Alex", "Yun", 25, "alex@test.com", "100");
         admin.setRoles(Set.of(adminRole));
 
-        User user = new User("John", "Doe", 38, "john@test.com", passwordEncoder.encode("100"));
+        User user = new User("John", "Doe", 38, "john@test.com", "100");
         user.setRoles(Set.of(userRole));
 
         userService.save(admin);
