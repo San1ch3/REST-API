@@ -12,9 +12,9 @@
         <span class="fw-bold me-2" th:text="${currentUser.email}">admin@test.com</span>
         <span class="me-2">with roles:</span>
         <span th:each="r, stat : ${currentUser.roles}">
-    <span th:text="${r.authority.replace('ROLE_', '')}">ADMIN</span>
-    <span th:if="${!stat.last}">, </span>
-</span>
+            <span th:text="${r.authority.replace('ROLE_', '')}">ADMIN</span>
+            <span th:if="${!stat.last}">, </span>
+        </span>
     </div>
 
     <form th:action="@{/logout}" method="post" class="m-0">
@@ -78,30 +78,7 @@
                                     <th>Delete</th>
                                 </tr>
                                 </thead>
-                                <tbody>
-                                <tr th:each="u : ${users}">
-                                    <td th:text="${u.id}">1</td>
-                                    <td th:text="${u.firstName}">First</td>
-                                    <td th:text="${u.lastName}">Last</td>
-                                    <td th:text="${u.age}">18</td>
-                                    <td th:text="${u.email}">mail</td>
-                                    <td>
-    <span th:each="r, stat : ${u.roles}">
-        <span th:text="${r.authority.replace('ROLE_', '')}">USER</span><span th:if="${!stat.last}">, </span>
-    </span>
-                                    </td>
-                                    <td>
-                                        <a th:href="@{/admin/{id}/edit(id=${u.id})}"
-                                           class="btn btn-info text-white btn-sm">
-                                            Edit
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <a th:href="@{/admin/{id}/delete(id=${u.id})}" class="btn btn-danger btn-sm">
-                                            Delete
-                                        </a>
-                                    </td>
-                                </tr>
+                                <tbody id="usersTableBody">
                                 </tbody>
                             </table>
                         </div>
@@ -114,38 +91,38 @@
                             Add new user
                         </div>
                         <div class="card-body">
-                            <form th:action="@{/admin}" th:object="${user}" method="post" class="w-50 mx-auto text-center">
+                            <form id="createUserForm" class="w-50 mx-auto text-center">
 
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">First Name</label>
-                                    <input type="text" th:field="*{firstName}" class="form-control">
+                                    <input type="text" name="firstName" class="form-control" required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Last Name</label>
-                                    <input type="text" th:field="*{lastName}" class="form-control">
+                                    <input type="text" name="lastName" class="form-control" required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Age</label>
-                                    <input type="number" th:field="*{age}" class="form-control">
+                                    <input type="number" name="age" class="form-control" required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Email</label>
-                                    <input type="text" th:field="*{email}" class="form-control">
+                                    <input type="email" name="email" class="form-control" required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Password</label>
-                                    <input type="password" th:field="*{password}" class="form-control">
+                                    <input type="password" name="password" class="form-control" required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">Role</label>
-                                    <select multiple th:field="*{roles}" class="form-select">
-                                        <option th:value="${adminRole}">ADMIN</option>
-                                        <option th:value="${userRole}">USER</option>
+                                    <select name="roles" class="form-select" multiple required>
+                                        <option value="ROLE_ADMIN">ADMIN</option>
+                                        <option value="ROLE_USER" selected>USER</option>
                                     </select>
                                 </div>
 
@@ -161,6 +138,205 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit user</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="editUserForm">
+
+                    <input type="hidden" id="editId">
+
+                    <div class="mb-3">
+                        <label>First Name</label>
+                        <input type="text" id="editFirstName" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Last Name</label>
+                        <input type="text" id="editLastName" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Age</label>
+                        <input type="number" id="editAge" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" id="editEmail" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Password</label>
+                        <input type="password" id="editPassword" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Role</label>
+                        <select id="editRoles" class="form-select" multiple>
+                            <option value="ROLE_ADMIN">ADMIN</option>
+                            <option value="ROLE_USER">USER</option>
+                        </select>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-primary" onclick="updateUser()">Save</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    async function loadUsers() {
+        const res = await fetch('/api/admin');
+        const users = await res.json();
+
+        const table = document.getElementById('usersTableBody');
+        table.innerHTML = '';
+
+        users.forEach(u => {
+            const roles = (u.roles || [])
+                .map(r => (r.name || '').replace('ROLE_', ''))
+                .join(', ');
+
+            table.innerHTML += `
+                <tr>
+                    <td>${u.id ?? ''}</td>
+                    <td>${u.firstName ?? ''}</td>
+                    <td>${u.lastName ?? ''}</td>
+                    <td>${u.age ?? ''}</td>
+                    <td>${u.email ?? ''}</td>
+                    <td>${roles}</td>
+                    <td>
+                        <button class="btn btn-info text-white btn-sm"
+                                onclick='openEditModal(${JSON.stringify(u)})'>
+                            Edit
+                        </button>
+                    </td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function deleteUser(id) {
+        const res = await fetch(`/api/admin/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (!res.ok) {
+            alert('Ошибка при удалении пользователя');
+            return;
+        }
+
+        loadUsers();
+    }
+
+    document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+
+        const user = {
+            firstName: formData.get('firstName'),
+            lastName: formData.get('lastName'),
+            age: Number(formData.get('age')),
+            email: formData.get('email'),
+            password: formData.get('password'),
+            roles: formData.getAll('roles').map(role => ({ name: role }))
+        };
+
+        console.log('payload:', user);
+
+        const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(user)
+        });
+
+        if (!res.ok) {
+            const text = await res.text();
+            console.log('server error:', text);
+            alert('Ошибка при создании пользователя');
+            return;
+        }
+
+        form.reset();
+        loadUsers();
+
+        const usersTab = new bootstrap.Tab(document.getElementById('users-tab'));
+        usersTab.show();
+    });
+
+    loadUsers();
+
+    function openEditModal(user) {
+        document.getElementById('editId').value = user.id;
+        document.getElementById('editFirstName').value = user.firstName;
+        document.getElementById('editLastName').value = user.lastName;
+        document.getElementById('editAge').value = user.age;
+        document.getElementById('editEmail').value = user.email;
+
+        const rolesSelect = document.getElementById('editRoles');
+
+        Array.from(rolesSelect.options).forEach(option => {
+            option.selected = user.roles.some(r => r.name === option.value);
+        });
+
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    }
+
+    async function updateUser() {
+        const id = document.getElementById('editId').value;
+
+        const user = {
+            id: id,
+            firstName: document.getElementById('editFirstName').value,
+            lastName: document.getElementById('editLastName').value,
+            age: Number(document.getElementById('editAge').value),
+            email: document.getElementById('editEmail').value,
+            password: document.getElementById('editPassword').value,
+            roles: Array.from(document.getElementById('editRoles').selectedOptions)
+                .map(o => ({ name: o.value }))
+        };
+
+        if (!user.password) {
+            delete user.password;
+        }
+
+        const res = await fetch(`/api/admin/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(user)
+        });
+
+        if (!res.ok) {
+            alert('Ошибка при обновлении пользователя');
+            return;
+        }
+
+        bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+        loadUsers();
+    }
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

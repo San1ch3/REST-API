@@ -1,12 +1,15 @@
 package org.example.service;
 
 import org.example.dao.UserDao;
+import org.example.model.Role;
 import org.example.model.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -34,7 +37,31 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void save(User user) {
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new RuntimeException("Password is empty");
+        }
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        Set<Role> roles = user.getRoles().stream()
+                .map(role -> {
+                    String roleName = role.getName().startsWith("ROLE_")
+                            ? role.getName()
+                            : "ROLE_" + role.getName();
+
+                    Role dbRole = userDao.findRoleByName(roleName);
+
+                    if (dbRole == null) {
+                        dbRole = new Role(roleName);
+                        userDao.saveRole(dbRole);
+                    }
+
+                    return dbRole;
+                })
+                .collect(Collectors.toSet());
+
+        user.setRoles(roles);
+
         userDao.save(user);
     }
 
@@ -51,6 +78,25 @@ public class UserServiceImpl implements UserService {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
 
+        Set<Role> roles = user.getRoles().stream()
+                .map(role -> {
+                    String roleName = role.getName().startsWith("ROLE_")
+                            ? role.getName()
+                            : "ROLE_" + role.getName();
+
+                    Role dbRole = userDao.findRoleByName(roleName);
+
+                    if (dbRole == null) {
+                        dbRole = new Role(roleName);
+                        userDao.saveRole(dbRole);
+                    }
+
+                    return dbRole;
+                })
+                .collect(Collectors.toSet());
+
+        user.setRoles(roles);
+
         userDao.update(user);
     }
 
@@ -58,5 +104,11 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void delete(Long id) {
         userDao.delete(id);
+    }
+
+    @Override
+    @Transactional
+    public void saveRole(Role role) {
+        userDao.saveRole(role);
     }
 }

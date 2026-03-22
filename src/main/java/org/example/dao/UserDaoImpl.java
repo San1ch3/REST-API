@@ -1,5 +1,6 @@
 package org.example.dao;
 
+import org.example.model.Role;
 import org.example.model.User;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
@@ -31,6 +32,21 @@ public class UserDaoImpl implements UserDao {
                 .createQuery("from User where email = :email", User.class)
                 .setParameter("email", email)
                 .getSingleResult();
+    }
+
+    @Override
+    public Role findRoleByName(String name) {
+        List<Role> roles = entityManager
+                .createQuery("SELECT r FROM Role r WHERE r.name = :name", Role.class)
+                .setParameter("name", name)
+                .getResultList();
+
+        return roles.isEmpty() ? null : roles.get(0);
+    }
+
+    @Override
+    public void saveRole(Role role) {
+        entityManager.persist(role);
     }
 
     @Override
