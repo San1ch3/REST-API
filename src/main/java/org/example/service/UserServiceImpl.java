@@ -1,8 +1,9 @@
 package org.example.service;
 
-import org.example.dao.UserDao;
 import org.example.model.Role;
 import org.example.model.User;
+import org.example.repository.RoleRepository;
+import org.example.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,24 +15,28 @@ import java.util.stream.Collectors;
 @Service
 public class UserServiceImpl implements UserService {
 
-    private final UserDao userDao;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserDao userDao, PasswordEncoder passwordEncoder) {
-        this.userDao = userDao;
+    public UserServiceImpl(UserRepository userRepository,
+                           RoleRepository roleRepository,
+                           PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<User> findAll() {
-        return userDao.findAll();
+        return userRepository.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
     public User findById(Long id) {
-        return userDao.findById(id);
+        return userRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -49,32 +54,25 @@ public class UserServiceImpl implements UserService {
                             ? role.getName()
                             : "ROLE_" + role.getName();
 
-                    Role dbRole = userDao.findRoleByName(roleName);
-
-                    if (dbRole == null) {
-                        dbRole = new Role(roleName);
-                        userDao.saveRole(dbRole);
-                    }
-
-                    return dbRole;
+                    return roleRepository.findByName(roleName)
+                            .orElseGet(() -> roleRepository.save(new Role(roleName)));
                 })
                 .collect(Collectors.toSet());
 
         user.setRoles(roles);
 
-        userDao.save(user);
+        userRepository.save(user);
     }
 
     @Override
     @Transactional
     public void update(User user) {
-        User existingUser = userDao.findById(user.getId());
+        User existingUser = userRepository.findById(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (user.getPassword() == null || user.getPassword().isBlank()) {
             user.setPassword(existingUser.getPassword());
-        } else if (!user.getPassword().startsWith("$2a$") &&
-                !user.getPassword().startsWith("$2b$") &&
-                !user.getPassword().startsWith("$2y$")) {
+        } else {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
 
@@ -84,31 +82,25 @@ public class UserServiceImpl implements UserService {
                             ? role.getName()
                             : "ROLE_" + role.getName();
 
-                    Role dbRole = userDao.findRoleByName(roleName);
-
-                    if (dbRole == null) {
-                        dbRole = new Role(roleName);
-                        userDao.saveRole(dbRole);
-                    }
-
-                    return dbRole;
+                    return roleRepository.findByName(roleName)
+                            .orElseGet(() -> roleRepository.save(new Role(roleName)));
                 })
                 .collect(Collectors.toSet());
 
         user.setRoles(roles);
 
-        userDao.update(user);
+        userRepository.save(user);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        userDao.delete(id);
+        userRepository.deleteById(id);
     }
 
     @Override
     @Transactional
     public void saveRole(Role role) {
-        userDao.saveRole(role);
+        roleRepository.save(role);
     }
 }
