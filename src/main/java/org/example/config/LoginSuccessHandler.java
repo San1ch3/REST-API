@@ -25,9 +25,9 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
         if (isAdmin) {
-            response.sendRedirect("/admin");
+            response.sendRedirect("/admin.html");
         } else {
-            response.sendRedirect("/user");
+            response.sendRedirect("/user.html");
         }
     }
 }

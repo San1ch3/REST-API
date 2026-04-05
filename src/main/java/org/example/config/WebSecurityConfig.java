@@ -28,28 +28,34 @@ public class WebSecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-
-                        .requestMatchers("/", "/login", "/error").permitAll()
+                        .requestMatchers(
+                                "/", "/login.html", "/error",
+                                "/css/**", "/js/**", "/images/**", "/favicon.ico"
+                        ).permitAll()
 
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
                         .requestMatchers("/api/user/**").hasAnyRole("USER", "ADMIN")
 
-                        .requestMatchers("/admin").hasRole("ADMIN")
-                        .requestMatchers("/user").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/admin.html").hasRole("ADMIN")
+                        .requestMatchers("/user.html").hasAnyRole("USER", "ADMIN")
 
                         .anyRequest().authenticated()
                 )
 
                 .formLogin(login -> login
-                        .loginPage("/login")
                         .loginProcessingUrl("/login")
                         .successHandler(loginSuccessHandler)
+                        .failureHandler((request, response, exception) -> {
+                            response.setStatus(401);
+                        })
                         .permitAll()
                 )
 
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login")
+                        .logoutUrl("/logout")
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            response.setStatus(200);
+                        })
                         .permitAll()
                 );
 
